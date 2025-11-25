@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Malla Curricular – Carrera de Economía</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --primary: #4c6fff;
+      --primary-soft: #e0e6ff;
+      --accent: #3fb27f;
+      --accent-soft: #dff5eb;
+      --locked: #c2c7d6;
+      --text-main: #1f2430;
+      --text-soft: #596174;
+      --border-soft: #dde2f0;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #eef2ff 0, #f5f7fb 40%, #f5f7fb 100%);
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--border-soft);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.base { background: var(--primary-soft); }
+    .legend-dot.completed { background: var(--accent); }
+    .legend-dot.locked { background: var(--locked); }
+
+    .btn-clear {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      color: var(--text-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 4px rgba(15,23,42,0.06);
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+
+    .btn-clear span {
+      font-size: 0.9rem;
+    }
+
+    .btn-clear:hover {
+      background: #f9fafb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15,23,42,0.12);
+    }
+
+    .btn-clear:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(15,23,42,0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .year-column {
+      background: rgba(255,255,255,0.9);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px 12px;
+      border: 1px solid rgba(209,213,219,0.7);
+      box-shadow: 0 10px 25px rgba(15,23,42,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    .year-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .year-title {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-soft);
+    }
+
+    .year-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .course {
+      position: relative;
+      padding: 8px 8px 8px 26px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      cursor: pointer;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      color: var(--text-main);
+      border: 1px solid transparent;
+      transition: background 0.12s, transform 0.08s, box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.05);
+    }
+
+    .course::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 2px solid var(--primary);
+      background: #fff;
+    }
+
+    .course:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15,23,42,0.12);
+      border-color: rgba(148,163,184,0.7);
+      background: #e8ecff;
+    }
+
+    .course.completed {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #0b3b26;
+      text-decoration: line-through;
+    }
+
+    .course.completed::before {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.9);
+      content: "✓";
+      font-size: 0.6rem;
+      color: #fff;
+      text-align: center;
+      line-height: 11px;
+    }
+
+    .course.locked {
+      background: #f1f2f7;
+      border-color: transparent;
+      color: var(--text-soft);
+      opacity: 0.7;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    .course.locked::before {
+      border-color: var(--locked);
+      background: #f9fafb;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>Malla Curricular – Carrera de Economía</h1>
+      <p>Haz clic en cada materia para marcarla como aprobada. Las correlativas se controlan automáticamente.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot base"></span>
+          <span>Materia disponible</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot completed"></span>
+          <span>Aprobada</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot locked"></span>
+          <span>Bloqueada por correlativas</span>
+        </div>
+      </div>
+      <button class="btn-clear" id="clearProgressBtn" type="button">
+        <span>⟳</span>
+        <span>Reiniciar progreso</span>
+      </button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="footer-note">
+      El progreso se guarda automáticamente en este navegador usando <code>localStorage</code>.
+    </div>
+  </div>
+
+  <script>
+    // ---- Definición de materias: id, nombre, año, correlativas (por id) ----
+    const COURSE_DATA = [
+      // PRIMER AÑO
+      { id: "calculo1", name: "Cálculo I", year: 1, prereqs: [] },
+      { id: "fundamentos", name: "Fundamentos de la Economía", year: 1, prereqs: [] },
+      { id: "historiaxx", name: "Historia económica del siglo XX", year: 1, prereqs: [] },
+      { id: "calculo2", name: "Cálculo II", year: 1, prereqs: ["calculo1"] },
+      { id: "historia_arg", name: "Historia económica y social argentina", year: 1, prereqs: ["historiaxx"] },
+      { id: "sociologia_le", name: "Sociología LE", year: 1, prereqs: [] },
+
+      // SEGUNDO AÑO
+      { id: "algebra_geo", name: "Álgebra y Geometría", year: 2, prereqs: [] },
+      { id: "macro", name: "Macroeconomía", year: 2, prereqs: ["calculo2", "fundamentos"] },
+      { id: "micro", name: "Microeconomía", year: 2, prereqs: ["calculo2", "fundamentos"] },
+      { id: "estadistica", name: "Estadística", year: 2, prereqs: ["calculo2"] },
+      { id: "micro_sup", name: "Microeconomía Superior", year: 2, prereqs: ["micro", "algebra_geo"] },
+      { id: "taller_costos", name: "Taller de Costos", year: 2, prereqs: [] },
+
+      // TERCER AÑO
+      { id: "dinero_bancos", name: "Dinero, Créditos y Bancos", year: 3, prereqs: ["macro"] },
+      { id: "indicadores", name: "Indicadores Económicos y Cuentas Nacionales", year: 3, prereqs: ["macro", "estadistica"] },
+      { id: "idioma", name: "Idioma de Lic. en Economía", year: 3, prereqs: [] },
+      { id: "macro_sup", name: "Macroeconomía Superior", year: 3, prereqs: ["macro"] },
+      { id: "econometria1", name: "Econometría I", year: 3, prereqs: ["idioma", "calculo2", "estadistica"] },
+      { id: "proyectos_le", name: "Formulación y Evaluación de Proyectos de Inversión LE", year: 3, prereqs: ["macro_sup", "taller_costos", "idioma"] },
+      { id: "derecho", name: "Instituciones Fundamentales del Derecho", year: 3, prereqs: ["fundamentos", "idioma"] },
+      { id: "teoria_juegos", name: "Teoría de Juegos y Decisiones", year: 3, prereqs: ["macro_sup", "idioma"] },
+
+      // CUARTO AÑO
+      { id: "econometria2", name: "Econometría II", year: 4, prereqs: ["econometria1", "idioma"] },
+      { id: "eco_internacional", name: "Economía Internacional", year: 4, prereqs: ["dinero_bancos", "econometria1", "macro_sup", "micro_sup", "idioma"] },
+      { id: "finanzas_publicas", name: "Finanzas Públicas", year: 4, prereqs: ["dinero_bancos", "micro_sup", "teoria_juegos", "derecho"] },
+      { id: "desarrollo", name: "Desarrollo Económico", year: 4, prereqs: ["eco_internacional", "idioma"] },
+      { id: "estructura_arg", name: "Estructura Económica Argentina", year: 4, prereqs: ["eco_internacional", "historia_arg", "idioma"] },
+      { id: "finanzas_emp", name: "Finanzas Empresariales y Economía Financiera", year: 4, prereqs: ["micro_sup", "taller_costos", "idioma"] },
+
+      // QUINTO AÑO
+      { id: "hist_pensamiento", name: "Historia del Pensamiento Económico", year: 5, prereqs: ["macro_sup", "micro_sup"] },
+      { id: "opt_econ1", name: "Optativa de Licenciatura en Economía", year: 5, prereqs: [] },
+      { id: "opt_econ2", name: "Optativa de Licenciatura en Economía", year: 5, prereqs: [] },
+      { id: "opt_econ3", name: "Optativa de Licenciatura en Economía", year: 5, prereqs: [] },
+      { id: "opt_econ4", name: "Optativa de Licenciatura en Economía", year: 5, prereqs: [] },
+      { id: "opt_econ5", name: "Optativa de Licenciatura en Economía", year: 5, prereqs: [] },
+      { id: "politica_eco", name: "Política Económica", year: 5, prereqs: ["desarrollo", "eco_internacional", "finanzas_publicas", "idioma"] },
+      { id: "taller_tf", name: "Taller de Trabajo Final", year: 5, prereqs: ["idioma"] },
+      { id: "trabajo_final", name: "Trabajo Final", year: 5, prereqs: ["idioma"] }
+    ];
+
+    const STORAGE_KEY = "malla_economia_v1";
+
+    const gridEl = document.getElementById("grid");
+    const clearBtn = document.getElementById("clearProgressBtn");
+
+    // Map id -> nombre (para tooltips)
+    const idToName = COURSE_DATA.reduce(function(acc, c) {
+      acc[c.id] = c.name;
+      return acc;
+    }, {});
+
+    // Map id -> elemento DOM
+    var courseElements = {};
+
+    // Set de materias aprobadas
+    var completedCourses = loadProgress();
+
+    function loadProgress() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        var parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        return new Set(parsed);
+      } catch (e) {
+        console.warn("No se pudo leer localStorage", e);
+        return new Set();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedCourses)));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage", e);
+      }
+    }
+
+    function renderGrid() {
+      var YEARS = [
+        { year: 1, label: "Primer Año" },
+        { year: 2, label: "Segundo Año" },
+        { year: 3, label: "Tercer Año" },
+        { year: 4, label: "Cuarto Año" },
+        { year: 5, label: "Quinto Año" }
+      ];
+
+      YEARS.forEach(function(y) {
+        var col = document.createElement("div");
+        col.className = "year-column";
+
+        var header = document.createElement("div");
+        header.className = "year-header";
+
+        var title = document.createElement("div");
+        title.className = "year-title";
+        title.textContent = y.label;
+
+        var tag = document.createElement("div");
+        tag.className = "year-tag";
+        tag.textContent = "Año " + y.year;
+
+        header.appendChild(title);
+        header.appendChild(tag);
+
+        var list = document.createElement("div");
+        list.className = "course-list";
+
+        COURSE_DATA.filter(function(c) { return c.year === y.year; })
+          .forEach(function(course) {
+            var item = document.createElement("div");
+            item.className = "course";
+            item.dataset.id = course.id;
+            item.dataset.prereqs = course.prereqs.join(",");
+            item.textContent = course.name;
+            item.title = "Haz clic para marcar como aprobada";
+
+            item.addEventListener("click", onCourseClick);
+
+            courseElements[course.id] = item;
+            list.appendChild(item);
+          });
+
+        col.appendChild(header);
+        col.appendChild(list);
+        gridEl.appendChild(col);
+      });
+    }
+
+    function onCourseClick(event) {
+      var el = event.currentTarget;
+      if (el.classList.contains("locked")) {
+        // no se puede marcar si está bloqueada
+        return;
+      }
+
+      var id = el.dataset.id;
+      if (completedCourses.has(id)) {
+        completedCourses.delete(id);
+        el.classList.remove("completed");
+      } else {
+        completedCourses.add(id);
+        el.classList.add("completed");
+      }
+
+      saveProgress();
+      updateLocksAndTooltips();
+    }
+
+    function updateLocksAndTooltips() {
+      Object.keys(courseElements).forEach(function(courseId) {
+        var el = courseElements[courseId];
+        var prereqStr = el.dataset.prereqs || "";
+        var prereqs = prereqStr ? prereqStr.split(",").filter(Boolean) : [];
+
+        // Materias sin correlativas: nunca bloqueadas
+        if (prereqs.length === 0) {
+          el.classList.remove("locked");
+          if (completedCourses.has(courseId)) {
+            el.classList.add("completed");
+          } else {
+            el.classList.remove("completed");
+          }
+          el.title = "Haz clic para marcar como aprobada";
+          return;
+        }
+
+        var missing = prereqs.filter(function(pid) {
+          return !completedCourses.has(pid);
+        });
+
+        if (missing.length === 0) {
+          // todos los requisitos aprobados
+          el.classList.remove("locked");
+          if (completedCourses.has(courseId)) {
+            el.classList.add("completed");
+          } else {
+            el.classList.remove("completed");
+          }
+          el.title = "Haz clic para marcar como aprobada";
+        } else {
+          // bloqueada por faltantes
+          el.classList.add("locked");
+          el.classList.remove("completed");
+          completedCourses.delete(courseId); // por si estaba marcada
+
+          var missingNames = missing.map(function(mid) {
+            return idToName[mid] || mid;
+          });
+          el.title = "Bloqueada. Falta aprobar: " + missingNames.join(", ");
+        }
+      });
+
+      // guardar por si se quitaron materias aprobadas inválidas
+      saveProgress();
+    }
+
+    function applyInitialCompletedState() {
+      completedCourses.forEach(function(id) {
+        var el = courseElements[id];
+        if (el) {
+          el.classList.add("completed");
+        }
+      });
+    }
+
+    function clearProgress() {
+      if (!confirm("¿Seguro que querés borrar todo el progreso guardado?")) return;
+      completedCourses = new Set();
+      saveProgress();
+      Object.keys(courseElements).forEach(function(id) {
+        courseElements[id].classList.remove("completed");
+      });
+      updateLocksAndTooltips();
+    }
+
+    // --- Inicialización ---
+    renderGrid();
+    applyInitialCompletedState();
+    updateLocksAndTooltips();
+
+    clearBtn.addEventListener("click", clearProgress);
+  </script>
+</body>
+</html>
